@@ -1,0 +1,77 @@
+import { test, expect } from '@playwright/test';
+
+test('saved views, templates, pages, search and dashboard work in the desktop UI', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Marka & Web Lansmanı' })).toBeVisible();
+  await page.getByRole('button', { name: 'Görünüm ekle veya düzenle' }).click();
+  const view = page.getByRole('dialog', { name: 'Görünüm' });
+  await view.getByLabel('Ad', { exact: true }).fill('Tüm işler');
+  await view.getByLabel('Tür').selectOption('table');
+  await view.getByRole('button', { name: 'Kaydet' }).click();
+  await expect(page.locator('.feature-table tbody tr')).toHaveCount(10);
+  await page.getByRole('button', { name: 'Pano', exact: true }).click();
+  await expect(page.locator('.kanban-card')).toHaveCount(10);
+
+  await page.getByLabel('Pano menüsü').click(); await page.getByRole('button', { name: 'Kart şablonları' }).click();
+  const templates = page.getByRole('dialog', { name: 'Kart şablonları' });
+  await templates.getByLabel('Şablon adı').fill('Haftalık');
+  await templates.getByLabel('Kart başlığı').fill('Haftalık kontrol');
+  await templates.getByRole('button', { name: 'Şablonu kaydet' }).click();
+  await templates.getByRole('button', { name: 'Kart oluştur' }).click();
+  await templates.getByRole('button', { name: 'Kapat' }).click();
+  await expect(page.getByRole('heading', { name: 'Haftalık kontrol' })).toBeVisible();
+
+  await page.getByRole('heading', { name: 'Haftalık kontrol' }).click();
+  const detail = page.getByRole('dialog', { name: 'Haftalık kontrol' });
+  await detail.getByLabel('Alt kart başlığı').fill('Birinci adım');
+  await detail.locator('.card-relations').getByRole('button', { name: 'Alt kart ekle' }).click();
+  await expect(detail.locator('.card-relations .relation-row span').filter({ hasText: 'Birinci adım' })).toBeVisible();
+  await detail.getByRole('button', { name: 'Kapat' }).click();
+
+  await page.getByRole('button', { name: 'Sayfalar', exact: true }).click();
+  const pages = page.getByRole('dialog', { name: 'Sayfalar' });
+  await pages.getByLabel('Yeni sayfa adı').fill('Proje notları');
+  await pages.getByRole('button', { name: 'Ekle' }).click();
+  await pages.getByRole('button', { name: 'Metin' }).click();
+  await pages.getByLabel('text bloğu').fill('Lansman ayrıntıları');
+  await pages.getByLabel('Sayfa başlığı').click();
+  await pages.getByRole('button', { name: 'Bağlantı' }).click();
+  await pages.getByLabel('Sayfa dosyası').setInputFiles({ name: 'brief.txt', mimeType: 'text/plain', buffer: Buffer.from('Bandesk brief') });
+  await expect(pages.getByRole('button', { name: 'İndir' })).toBeVisible();
+  await pages.getByRole('button', { name: 'Kapat' }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Genel arama' }).click();
+  const search = page.getByRole('dialog', { name: 'Genel arama' });
+  await search.getByRole('textbox', { name: 'Genel arama' }).fill('Lansman ayrıntıları');
+  await expect(search.getByText('Proje notları')).toBeVisible();
+  await search.getByLabel('İçerik').selectOption('pages');
+  await search.getByLabel('Pano').selectOption({ label: 'Marka & Web Lansmanı' });
+  await expect(search.getByText('1 sonuç')).toBeVisible();
+  await page.getByRole('button', { name: 'Kapat' }).click();
+  await page.keyboard.press('Control+Shift+k');
+  await expect(page.getByRole('dialog', { name: 'Gelen kutusu' })).toBeVisible();
+  await page.getByRole('button', { name: 'Kapat' }).click();
+  await page.keyboard.press('F1');
+  await expect(page.getByRole('dialog', { name: 'Bandesk hakkında' })).toBeVisible();
+  await page.getByRole('button', { name: 'Kapat' }).click();
+
+  await page.getByLabel('Pano menüsü').click(); await page.getByRole('button', { name: 'Özet paneli' }).click();
+  await expect(page.getByRole('dialog', { name: 'Özet paneli' }).getByText('Toplam kart')).toBeVisible();
+  await page.getByRole('button', { name: 'Kapat' }).click();
+  await page.getByLabel('Pano menüsü').click(); await page.getByRole('button', { name: 'Özel alanlar' }).click();
+  const properties = page.getByRole('dialog', { name: 'Özel alanlar' });
+  await properties.getByLabel('Alan adı').fill('Puan'); await properties.getByLabel('Tür').selectOption('number'); await properties.getByRole('button', { name: 'Alan ekle' }).click(); await properties.getByRole('button', { name: 'Kapat' }).click();
+  await page.getByLabel('Pano menüsü').click(); await page.getByRole('button', { name: 'Formlar' }).click();
+  const forms = page.getByRole('dialog', { name: 'Formlar' });
+  await forms.getByLabel('Form adı').fill('Yeni talep'); await forms.getByRole('button', { name: 'Form oluştur' }).click();
+  await forms.getByLabel('Kart başlığı').fill('Formdan gelen kart'); await forms.getByLabel('Puan').fill('5');
+  await forms.getByRole('button', { name: 'Yanıtı kart olarak ekle' }).click(); await forms.getByRole('button', { name: 'Kapat' }).click();
+  await page.getByRole('button', { name: /İş kabulü/ }).click();
+  await expect(page.getByText('Formdan gelen kart')).toBeVisible();
+  await page.locator('.intake-card').filter({ hasText: 'Formdan gelen kart' }).getByRole('button', { name: 'Kabul edildi', exact: true }).click();
+  await page.getByRole('button', { name: 'Panolara dön' }).click();
+  await expect(page.getByRole('heading', { name: 'Formdan gelen kart' })).toBeVisible();
+  await page.screenshot({ path: 'test-results/bandesk-features.png', fullPage: true });
+  expect(errors).toEqual([]);
+});

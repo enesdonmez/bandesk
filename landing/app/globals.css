@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+/* Bandesk marka paleti — uygulama dark temasıyla birebir uyumlu */
+@theme {
+  --color-canvas: #0b1220;
+  --color-surface: #101722;
+  --color-raised: #172131;
+  --color-tint: #1c3152;
+  --color-line: #223349;
+  --color-line-soft: #1a2739;
+  --color-accent: #3b82f6;
+  --color-accent-strong: #2563eb;
+  --color-accent-soft: #82b3ff;
+  --color-ink: #e4ecf8;
+  --color-dim: #8da2bf;
+  --color-faint: #64748b;
+
+  --font-sans: var(--font-manrope), var(--font-dmsans), ui-sans-serif, system-ui,
+    sans-serif;
+}
+
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: #2563eb55;
+}
+
+/* ---- Animasyonlar ---- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes marquee-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes slide-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Kaydırınca ortaya çıkan öğeler (Reveal bileşeni .is-visible ekler) */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* 21st.dev template'lerindeki "spotlight/grid" hero arkaplanı */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, #22334933 1px, transparent 1px),
+    linear-gradient(to bottom, #22334933 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 90% 65% at 50% 0%, black 35%, transparent 78%);
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, #e4ecf8 15%, #82b3ff 55%, #3b82f6 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Kart içi üst kenar parlaması (bento hover spotlight) */
+.spot-card {
+  position: relative;
+  overflow: hidden;
+}
+.spot-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+    #3b82f61f,
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.spot-card:hover::before {
+  opacity: 1;
+}

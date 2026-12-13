@@ -1,0 +1,13 @@
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { App } from './App';
+import { store } from './store';
+import { PublicForm, RequesterPortal } from './PublicPages';
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/manrope';
+import './styles.css';
+import './theme.css';
+import './theme';
+const publicPage = location.pathname.startsWith('/request/') ? <PublicForm/> : location.pathname === '/portal' ? <RequesterPortal/> : null;
+ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode>{publicPage ?? <App/>}</React.StrictMode>);
+if (!publicPage) void store.init();

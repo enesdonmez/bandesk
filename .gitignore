@@ -1,0 +1,11 @@
+node_modules/
+.npm-cache/
+dist/
+dist-electron/
+release/
+.env
+test-results/
+.test-tmp/
+.git-sha1-backup/
+playwright-report/
+*.log

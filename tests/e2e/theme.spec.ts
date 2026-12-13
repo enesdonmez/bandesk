@@ -1,0 +1,27 @@
+import { test, expect } from '@playwright/test';
+test('blue accents and persistent light, dark and system themes', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Marka & Web Lansmanı' })).toBeVisible();
+  await page.getByRole('button', { name: 'Açık tema', exact: true }).click();
+  await expect(page.locator('.share-button')).toHaveCSS('background-color', 'rgb(37, 99, 235)');
+  await page.screenshot({ path: 'test-results/pano-blue-light.png', fullPage: true });
+  await page.getByRole('button', { name: 'Koyu tema', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('.kanban-card').first()).toHaveCSS('background-color', 'rgb(23, 33, 49)');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Koyu tema', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.screenshot({ path: 'test-results/pano-blue-dark.png', fullPage: true });
+  await page.getByRole('heading', { name: 'Ana sayfa tasarımı', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCSS('background-color', 'rgb(23, 33, 49)');
+  await expect(page.getByLabel('Kart açıklaması')).toHaveCSS('background-color', 'rgb(20, 29, 44)');
+  await page.screenshot({ path: 'test-results/pano-blue-dark-card.png', fullPage: true });
+  await page.getByRole('button', { name: 'Kapat', exact: true }).click();
+  await page.getByRole('button', { name: 'Sistem teması', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Açık tema', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});

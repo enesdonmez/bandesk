@@ -1,0 +1,22 @@
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('pano', {
+  setTheme: theme => ipcRenderer.invoke('theme:set', theme),
+  load: () => ipcRenderer.invoke('cache:load'),
+  save: state => ipcRenderer.invoke('cache:save', state),
+  putFile: (id, bytes) => ipcRenderer.invoke('file:put', id, bytes),
+  getFile: id => ipcRenderer.invoke('file:get', id),
+  removeFile: id => ipcRenderer.invoke('file:remove', id),
+  openExternal: url => ipcRenderer.invoke('external:open', url),
+  saveReport: (format, filename, content) => ipcRenderer.invoke('report:save', format, filename, content),
+  aiSettings: () => ipcRenderer.invoke('ai:settings'),
+  aiSave: (provider, model, key) => ipcRenderer.invoke('ai:save', provider, model, key),
+  aiRemoveKey: provider => ipcRenderer.invoke('ai:remove-key', provider),
+  aiTest: () => ipcRenderer.invoke('ai:test'),
+  aiGenerate: (id, task, scope, context) => ipcRenderer.invoke('ai:generate', id, task, scope, context),
+  aiCancel: id => ipcRenderer.invoke('ai:cancel', id),
+  mcpList: () => ipcRenderer.invoke('mcp:list'),
+  mcpSave: config => ipcRenderer.invoke('mcp:save', config),
+  mcpRemove: id => ipcRenderer.invoke('mcp:remove', id),
+  mcpTools: id => ipcRenderer.invoke('mcp:tools', id),
+  mcpCall: (id, name, args) => ipcRenderer.invoke('mcp:call', id, name, args),
+});
